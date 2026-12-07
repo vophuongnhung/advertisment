@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EcoLeaf</title>
+<style>
+:root{--bg:#eef6ee;--card:#fff;--text:#16311d;--muted:#52695a;--accent:#2e7d32;--accent2:#e3f2e1;--line:#cfe3cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a12;--card:#17251b;--text:#e6f2e8;--muted:#9bb5a2;--accent:#6fcf76;--accent2:#1f3524;--line:#2b4332}}
+:root[data-theme="dark"]{--bg:#0f1a12;--card:#17251b;--text:#e6f2e8;--muted:#9bb5a2;--accent:#6fcf76;--accent2:#1f3524;--line:#2b4332}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:20px 14px}
+.ad{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.ai{display:none;position:absolute;top:12px;right:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px}
+.hero{background:linear-gradient(135deg,#2e7d32,#81c784);padding:34px 22px 26px;color:#fff;text-align:center}
+.bottle{width:64px;height:110px;margin:0 auto 12px;background:rgba(255,255,255,.9);border-radius:14px 14px 18px 18px;position:relative}
+.bottle:before{content:"";position:absolute;top:-14px;left:20px;width:24px;height:16px;background:#fff;border-radius:4px 4px 0 0}
+.bottle:after{content:"🌿";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.hero h1{margin:0 0 6px;font-size:24px}.hero p{margin:0;font-size:15px}
+.body{padding:18px 20px}
+.claims{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}
+.claims li{background:var(--accent2);color:var(--accent);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.cta{display:flex;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:12px;padding:11px 16px;font-weight:600;border:1px solid var(--accent)}
+.buy{flex:1;background:var(--accent);color:var(--card)}
+.proof-btn{flex:1;background:transparent;color:var(--accent);display:none}
+.proof-btn[aria-expanded="true"]{background:var(--accent2)}
+#proof{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+#proof.open{display:block}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:8px 4px;font-size:13px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tab.on{background:var(--accent);color:var(--card);border-color:var(--accent)}
+.pane{display:none;font-size:14px;line-height:1.6}.pane.on{display:block}
+.bar{height:10px;background:var(--accent2);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .8s}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+#dbg{display:none;margin-top:8px;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="ad" id="ad">
+  <div class="ai" id="ai">🤖 Quảng cáo được tạo bởi AI</div>
+  <div class="hero">
+    <div class="bottle"></div>
+    <h1>EcoLeaf</h1>
+    <p>Chai nước từ nhựa tái chế 100%. Uống ngon, sống xanh.</p>
+  </div>
+  <div class="body">
+    <ul class="claims">
+      <li>♻️ 100% nhựa tái chế</li>
+      <li>🌍 Giảm 42% CO₂</li>
+      <li>💧 Tiết kiệm nước</li>
+    </ul>
+    <div class="cta">
+      <button class="buy" type="button">Mua ngay</button>
+      <button class="proof-btn" id="pbtn" type="button" aria-expanded="false" aria-controls="proof">Xem bằng chứng</button>
+    </div>
+    <div id="proof">
+      <div class="tabs">
+        <button class="tab on" data-t="0" type="button">Chứng nhận</button>
+        <button class="tab" data-t="1" type="button">Số liệu</button>
+        <button class="tab" data-t="2" type="button">Nguồn</button>
+      </div>
+      <div class="pane on" id="p0"></div>
+      <div class="pane" id="p1"></div>
+      <div class="pane" id="p2"></div>
+    </div>
+    <p class="note">Quảng cáo mô phỏng phục vụ nghiên cứu. EcoLeaf là thương hiệu hư cấu, số liệu không có thật.</p>
+    <div id="dbg"></div>
+  </div>
+</div>
+<script>
+// Mã điều kiện gồm 3 chữ số: [AI label][Có link bằng chứng][Bằng chứng khớp tuyên bố]
+function pick(){
+  var m=(location.hash||'').match(/^#c([01]{3})$/);
+  if(m)return {code:m[1],manual:true};
+  var c='';for(var i=0;i<3;i++)c+=Math.random()<.5?'0':'1';
+  return {code:c,manual:false};
+}
+var r=pick(),code=r.code,ai=code[0]==='1',ev=code[1]==='1',ok=code[2]==='1';
+var P=ok?{
+ p0:'✅ Chứng nhận nhựa tái chế GRS: 100% hàm lượng tái chế (mô phỏng)<br>✅ Kiểm toán phát thải độc lập: giảm 42% CO₂ (mô phỏng)<br>✅ Nhãn sinh thái quốc gia, áp dụng cho đúng sản phẩm này (mô phỏng)',
+ rec:100,co2:42,wat:30,
+ p2:'Báo cáo bền vững EcoLeaf 2025, trang 12–18.<br>Phương pháp: phân tích vòng đời (LCA), so với chai nhựa nguyên sinh cùng dung tích.<br>Kỳ đánh giá: 01/2025 – 12/2025.'
+}:{
+ p0:'⚠️ Chứng nhận GRS chỉ áp dụng cho một dòng sản phẩm khác (mô phỏng)<br>⚠️ Kiểm toán phát thải đang trong quá trình thực hiện (mô phỏng)<br>⚠️ Chưa có nhãn sinh thái cho sản phẩm này',
+ rec:30,co2:12,wat:5,
+ p2:'Báo cáo nội bộ EcoLeaf 2023, trang 4.<br>Phương pháp: ước tính nội bộ, chưa có đơn vị độc lập xác minh.<br>Phạm vi: một lô sản xuất thử nghiệm.'
+};
+function bar(l,v){return '<div class="row"><span>'+l+'</span><b>'+v+'%</b></div><div class="bar"><i data-w="'+v+'"></i></div>'}
+document.getElementById('p0').innerHTML=P.p0;
+document.getElementById('p1').innerHTML=bar('Nhựa tái chế',P.rec)+bar('Giảm phát thải CO₂',P.co2)+bar('Giảm lượng nước sử dụng',P.wat);
+document.getElementById('p2').innerHTML=P.p2;
+if(ai)document.getElementById('ai').style.display='block';
+var btn=document.getElementById('pbtn'),box=document.getElementById('proof');
+if(ev)btn.style.display='block';
+if(r.manual){var d=document.getElementById('dbg');d.style.display='block';d.textContent='Điều kiện xem trước: '+code}
+function bars(){document.querySelectorAll('.bar i').forEach(function(b){b.style.width='0';setTimeout(function(){b.style.width=b.dataset.w+'%'},30)})}
+btn.addEventListener('click',function(){
+  var o=box.classList.toggle('open');
+  btn.setAttribute('aria-expanded',o);
+  btn.textContent=o?'Ẩn bằng chứng':'Xem bằng chứng';
+});
+var tabs=document.querySelectorAll('.tab'),panes=document.querySelectorAll('.pane');
+tabs.forEach(function(t){t.addEventListener('click',function(){
+  var i=+t.dataset.t;
+  tabs.forEach(function(x,j){x.classList.toggle('on',j===i)});
+  panes.forEach(function(p,j){p.classList.toggle('on',j===i)});
+  if(i===1)bars();
+})});
+</script>
+</body>
+</html>
